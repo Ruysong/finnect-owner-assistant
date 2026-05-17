@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>사장님 금융비서 | FIN:NECT Prototype</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">F</div>
+          <div>
+            <strong>FIN:NECT</strong>
+            <span>사장님 금융비서</span>
+          </div>
+        </div>
+        <nav class="nav" aria-label="주요 메뉴">
+          <button class="nav-item active" data-view="dashboard">홈 대시보드</button>
+          <button class="nav-item" data-view="grants">지원금 매칭</button>
+          <button class="nav-item" data-view="sales">매출 분석</button>
+          <button class="nav-item" data-view="cashflow">자금 캘린더</button>
+          <button class="nav-item" data-view="assistant">AI 금융비서</button>
+          <button class="nav-item" data-view="profile">사업장 프로필</button>
+        </nav>
+        <div class="sidebar-note">
+          <span class="dot"></span>
+          Mock mode: API 비용 없이 시연
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">FIN:NECT 챌린지 2026 러프 프로토타입</p>
+            <h1 id="page-title">오늘 사장님이 놓치면 안 되는 돈</h1>
+          </div>
+          <div class="business-picker">
+            <label for="business-select">데모 사업장</label>
+            <select id="business-select"></select>
+          </div>
+        </header>
+
+        <section id="view" class="view"></section>
+      </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
