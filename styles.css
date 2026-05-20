@@ -374,6 +374,78 @@ select {
   border-color: var(--primary);
 }
 
+.clear-chat {
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  background: #f8fafc;
+  color: var(--muted);
+  border-radius: 8px;
+  padding: 9px 12px;
+  cursor: pointer;
+}
+
+.clear-chat:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.chat-window {
+  display: grid;
+  gap: 14px;
+}
+
+.chat-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.chat-row.user {
+  justify-content: flex-end;
+}
+
+.chat-row.user .chat-avatar {
+  order: 2;
+}
+
+.chat-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.assistant-avatar {
+  background: #0d3f3a;
+  color: #ffffff;
+}
+
+.chat-message {
+  max-width: min(840px, 88%);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.user-message {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.user-message p,
+.assistant-message p {
+  margin-bottom: 0;
+}
+
 .chat-bubble {
   display: grid;
   gap: 10px;
@@ -433,5 +505,18 @@ select {
   .cols-4,
   .answer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .chat-row,
+  .chat-row.user {
+    justify-content: flex-start;
+  }
+
+  .chat-row.user .chat-avatar {
+    order: 0;
+  }
+
+  .chat-message {
+    max-width: 100%;
   }
 }

@@ -199,6 +199,18 @@ let state = {
   view: "dashboard",
   businessId: "yeonnam-bowl",
   question: "이번 주 위험한 지출 알려줘",
+  chatMessages: [
+    {
+      role: "assistant",
+      question: "시작 안내",
+      response: {
+        summary: "안녕하세요. 저는 사장님 금융비서 mock입니다.",
+        evidence: "현재는 실제 AI/API 호출 없이 준비된 질문과 답변으로 시연합니다.",
+        action: "아래 예상 질문을 눌러 자금, 지원금, 매출, 수수료 상담 흐름을 확인해보세요.",
+        caution: "질문을 누를 때마다 대화가 이어지는 것처럼 메시지가 누적됩니다.",
+      },
+    },
+  ],
 };
 
 const formatWon = (value) => `${Math.round(value / 10000).toLocaleString("ko-KR")}만원`;
@@ -451,15 +463,16 @@ function renderCashflow() {
 }
 
 function renderAssistant() {
-  const response = assistantResponses[state.question];
+  const questions = Object.keys(assistantResponses);
   return `
     <section class="card">
       <div class="section-title">
-        <h2>AI 금융비서 mock</h2>
-        <span class="badge warning">사전 작성 답변</span>
+        <h2>AI 금융비서 mock 챗봇</h2>
+        <span class="badge warning">실제 AI 호출 없음</span>
       </div>
+      <p class="muted">예상 질문 버튼을 누르면 사장님 질문과 금융비서 답변이 채팅처럼 계속 쌓입니다.</p>
       <div class="question-list">
-        ${Object.keys(assistantResponses)
+        ${questions
           .map(
             (question) => `
           <button class="question ${question === state.question ? "active" : ""}" data-question="${question}">
@@ -469,17 +482,74 @@ function renderAssistant() {
           )
           .join("")}
       </div>
+      <button class="clear-chat" type="button">대화 초기화</button>
     </section>
-    <section class="chat-bubble">
-      <p><strong>사장님 질문</strong><br />${state.question}</p>
-      <div class="answer-grid">
-        <div class="answer-card"><strong>핵심 요약</strong>${response.summary}</div>
-        <div class="answer-card"><strong>근거 데이터</strong>${response.evidence}</div>
-        <div class="answer-card"><strong>추천 액션</strong>${response.action}</div>
-        <div class="answer-card"><strong>주의사항</strong>${response.caution}</div>
-      </div>
+    <section class="chat-window" aria-label="AI 금융비서 대화">
+      ${state.chatMessages.map(renderChatMessage).join("")}
     </section>
   `;
+}
+
+function renderChatMessage(message) {
+  if (message.role === "user") {
+    return `
+      <article class="chat-row user">
+        <div class="chat-avatar">나</div>
+        <div class="chat-message user-message">
+          <strong>사장님</strong>
+          <p>${message.text}</p>
+        </div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="chat-row assistant">
+      <div class="chat-avatar assistant-avatar">AI</div>
+      <div class="chat-message assistant-message">
+        <strong>금융비서</strong>
+        ${message.question !== "시작 안내" ? `<p class="muted">질문: ${message.question}</p>` : ""}
+        <div class="answer-grid">
+          <div class="answer-card"><strong>핵심 요약</strong>${message.response.summary}</div>
+          <div class="answer-card"><strong>근거 데이터</strong>${message.response.evidence}</div>
+          <div class="answer-card"><strong>추천 액션</strong>${message.response.action}</div>
+          <div class="answer-card"><strong>주의사항</strong>${message.response.caution}</div>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function addMockChatTurn(question) {
+  state.question = question;
+  state.chatMessages = [
+    ...state.chatMessages,
+    {
+      role: "user",
+      text: question,
+    },
+    {
+      role: "assistant",
+      question,
+      response: assistantResponses[question],
+    },
+  ];
+}
+
+function resetChat() {
+  state.question = "이번 주 위험한 지출 알려줘";
+  state.chatMessages = [
+    {
+      role: "assistant",
+      question: "시작 안내",
+      response: {
+        summary: "대화를 초기화했습니다.",
+        evidence: "현재 사업장 정보와 mock 데이터를 기준으로 다시 상담을 시작할 수 있습니다.",
+        action: "궁금한 예상 질문을 눌러 시연 흐름을 이어가세요.",
+        caution: "실제 AI 연결 전까지 답변은 사전 작성된 템플릿입니다.",
+      },
+    },
+  ];
 }
 
 function renderProfile() {
@@ -540,10 +610,17 @@ function render() {
 function bindDynamicEvents() {
   document.querySelectorAll(".question").forEach((button) => {
     button.addEventListener("click", () => {
-      state.question = button.dataset.question;
+      addMockChatTurn(button.dataset.question);
       render();
     });
   });
+  const clearChat = document.querySelector(".clear-chat");
+  if (clearChat) {
+    clearChat.addEventListener("click", () => {
+      resetChat();
+      render();
+    });
+  }
 }
 
 function boot() {
